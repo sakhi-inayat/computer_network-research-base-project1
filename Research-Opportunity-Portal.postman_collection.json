@@ -1,0 +1,162 @@
+{
+  "info": {
+    "_postman_id": "3840e2bf-bff3-48a6-93ef-70a9ef6690bc",
+    "name": "Research Opportunity Portal",
+    "description": "Run requests in order to demonstrate opportunity CRUD, status changes, validation, and a deleted-record 404.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
+    { "key": "opportunityId", "value": "" },
+    { "key": "secondOpportunityId", "value": "" },
+    { "key": "thirdOpportunityId", "value": "" },
+    { "key": "deletedOpportunityId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Create opportunity 1",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"AI for early disease detection\",\n  \"description\": \"Build machine-learning models to help identify disease from medical images.\",\n  \"research_area\": \"Artificial Intelligence\",\n  \"faculty_name\": \"Dr. Ayesha Khan\",\n  \"department\": \"Computer Science\",\n  \"required_skills\": \"Python, machine learning, data analysis\",\n  \"available_positions\": 2,\n  \"application_deadline\": \"2026-12-15\",\n  \"status\": \"Open\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/opportunities"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Created with 201', () => pm.response.to.have.status(201));",
+            "const data = pm.response.json();",
+            "pm.collectionVariables.set('opportunityId', data.id);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "2. Create opportunity 2",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Secure networks for smart campuses\",\n  \"description\": \"Study practical ways to protect connected campus devices and services.\",\n  \"research_area\": \"Computer Networks\",\n  \"faculty_name\": \"Dr. Bilal Ahmed\",\n  \"department\": \"Computer Science\",\n  \"required_skills\": \"Networking, Linux, cybersecurity basics\",\n  \"available_positions\": 1,\n  \"application_deadline\": \"2026-12-20\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/opportunities"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Created with 201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('secondOpportunityId', pm.response.json().id);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "3. Create opportunity 3",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Clean energy forecasting\",\n  \"description\": \"Compare data-driven forecasts for solar energy production.\",\n  \"research_area\": \"Renewable Energy\",\n  \"faculty_name\": \"Dr. Sara Malik\",\n  \"department\": \"Electrical Engineering\",\n  \"required_skills\": \"Python, statistics, data visualization\",\n  \"available_positions\": 3,\n  \"application_deadline\": \"2026-12-30\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/opportunities"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Created with 201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('thirdOpportunityId', pm.response.json().id);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "4. Retrieve all opportunities",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/opportunities" },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('List returned with 200', () => pm.response.to.have.status(200));", "pm.test('At least three records are present', () => pm.expect(pm.response.json().length).to.be.at.least(3));"] }
+      }]
+    },
+    {
+      "name": "5. Retrieve one opportunity",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/opportunities/{{opportunityId}}" },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Record returned with 200', () => pm.response.to.have.status(200));", "pm.test('The record has its required details', () => pm.expect(pm.response.json()).to.have.property('title'));"] }
+      }]
+    },
+    {
+      "name": "6. Update an opportunity",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"AI for early disease detection (updated)\",\n  \"available_positions\": 3\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/opportunities/{{opportunityId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Updated with 200', () => pm.response.to.have.status(200));", "pm.test('Title was updated', () => pm.expect(pm.response.json().title).to.include('(updated)'));"] }
+      }]
+    },
+    {
+      "name": "7. Change status to Closed",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"Closed\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/opportunities/{{opportunityId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Status change returned 200', () => pm.response.to.have.status(200));", "pm.test('Status is Closed', () => pm.expect(pm.response.json().status).to.eql('Closed'));"] }
+      }]
+    },
+    {
+      "name": "8. Delete an opportunity",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/opportunities/{{secondOpportunityId}}" },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Deleted with 200', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('deletedOpportunityId', pm.collectionVariables.get('secondOpportunityId'));"] }
+      }]
+    },
+    {
+      "name": "9. Verify deleted opportunity returns 404",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/opportunities/{{deletedOpportunityId}}" },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Deleted record returns 404', () => pm.response.to.have.status(404));"] }
+      }]
+    },
+    {
+      "name": "10. Invalid request returns 400",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Missing required fields\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/opportunities"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Invalid data returns 400', () => pm.response.to.have.status(400));", "pm.test('Validation error is explained', () => pm.expect(pm.response.json()).to.have.property('error'));"] }
+      }]
+    }
+  ]
+}
